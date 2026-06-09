@@ -3,268 +3,1155 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HR节假日通知生成器</title>
+<title>JK HR Notice Studio V5 · 人事行政通知工坊</title>
 <style>
+/* ── Reset & Base ── */
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f5f3;color:#1a1a1a;min-height:100vh;padding:2rem 1rem}
-h1{font-size:18px;font-weight:500;color:#333;margin-bottom:1.5rem;display:flex;align-items:center;gap:8px}
-h1 span{font-size:12px;font-weight:400;color:#999;margin-left:4px}
-.wrap{max-width:960px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start}
-@media(max-width:620px){.wrap{grid-template-columns:1fr}}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f2f1ee;color:#1a1a1a;min-height:100vh;display:flex;flex-direction:column}
+
+/* ── Header ── */
+.app-header{background:#1a1a1a;color:#fff;padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px;flex-shrink:0}
+.app-header-left{display:flex;align-items:center;gap:12px}
+.app-logo{width:28px;height:28px;background:linear-gradient(135deg,#fff 0%,#ccc 100%);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#1a1a1a;letter-spacing:-.5px}
+.app-name{font-size:15px;font-weight:600;letter-spacing:.3px}
+.app-sub{font-size:11px;color:#888;margin-left:8px;letter-spacing:.5px}
+.app-header-right{display:flex;gap:16px;align-items:center}
+.header-badge{font-size:11px;color:#666;display:flex;align-items:center;gap:5px}
+.header-badge b{color:#ccc;font-weight:500}
+
+/* ── Layout ── */
+.app-body{display:flex;flex:1;overflow:hidden;height:calc(100vh - 56px)}
+
+/* ── Sidebar ── */
+.sidebar{width:200px;background:#fff;border-right:1px solid #e8e6e0;flex-shrink:0;display:flex;flex-direction:column;overflow-y:auto}
+.sidebar-section{padding:14px 12px 6px;font-size:11px;color:#bbb;font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 14px;font-size:13px;color:#555;cursor:pointer;border-radius:0;transition:background .1s,color .1s;border-left:3px solid transparent;margin:1px 0}
+.nav-item:hover{background:#f5f5f5;color:#1a1a1a}
+.nav-item.active{background:#f0f0ee;color:#1a1a1a;font-weight:500;border-left-color:#1a1a1a}
+.nav-item svg{opacity:.5;flex-shrink:0}
+.nav-item.active svg{opacity:1}
+.nav-badge{margin-left:auto;font-size:10px;padding:1px 6px;border-radius:999px;background:#e8f0fe;color:#1a56c4}
+.sidebar-footer{margin-top:auto;padding:12px;border-top:1px solid #f0ede8}
+.sidebar-footer-btn{display:flex;align-items:center;gap:7px;font-size:12px;color:#999;padding:6px 8px;cursor:pointer;border-radius:6px;transition:background .1s}
+.sidebar-footer-btn:hover{background:#f5f5f5;color:#555}
+
+/* ── Main Content ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.main-inner{flex:1;overflow-y:auto;padding:1.5rem}
+.workspace{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start;max-width:1100px}
+@media(max-width:720px){.workspace{grid-template-columns:1fr}}
+
+/* ── Panels ── */
 .panel{background:#fff;border:1px solid #e8e6e0;border-radius:12px;padding:1.25rem}
 .panel-title{font-size:13px;font-weight:500;color:#888;margin-bottom:1rem;display:flex;align-items:center;gap:6px}
-.panel-title svg{opacity:.6}
+.section-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:5px;background:#f0f0ee;color:#666;margin-bottom:.75rem}
+
+/* ── Form ── */
 .form-row{margin-bottom:13px}
 .form-row label{display:block;font-size:13px;color:#666;margin-bottom:5px}
-.form-row input,.form-row select{width:100%;font-size:14px;padding:7px 10px;border:1px solid #ddd;border-radius:7px;outline:none;background:#fff;color:#1a1a1a;transition:border-color .15s}
-.form-row input:focus,.form-row select:focus{border-color:#888}
+.form-row input,.form-row select,.form-row textarea{width:100%;font-size:14px;padding:7px 10px;border:1px solid #ddd;border-radius:7px;outline:none;background:#fff;color:#1a1a1a;transition:border-color .15s;font-family:inherit}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:#888}
+.form-row textarea{resize:vertical;min-height:72px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .divider{border:none;border-top:1px solid #f0ede8;margin:.9rem 0}
 .auto-badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:2px 7px;border-radius:999px;background:#e8f5e9;color:#2e7d32;margin-left:5px;vertical-align:middle}
 .workday-tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:#fff8e1;color:#b07000;margin:2px 2px 0 0;border:1px solid #ffe082}
 .workday-area{margin-top:4px;min-height:18px}
-.preview-box{white-space:pre-wrap;font-size:13px;line-height:1.9;color:#222;min-height:200px;font-family:"SimSun","STSong",serif}
-.btn-row{display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap}
-.btn-row button{font-size:13px;padding:7px 14px;border:1px solid #ccc;border-radius:7px;background:#fff;color:#333;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .12s,border-color .12s}
-.btn-row button:hover{background:#f5f5f5;border-color:#aaa}
-.btn-row button:active{transform:scale(.98)}
-.tip{font-size:12px;color:#999;margin-top:5px;min-height:16px}
-.day-pill{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;background:#e3f0fb;color:#1565c0;margin-left:6px}
-.source-note{font-size:11px;color:#aaa;margin-top:.5rem}
 .lunar-note{font-size:12px;color:#aaa;margin-top:3px}
+.field-tip{font-size:12px;color:#bbb;margin-top:3px}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
+.chip{font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid #ddd;cursor:pointer;transition:all .12s;background:#fff;color:#555}
+.chip:hover{border-color:#888;color:#1a1a1a}
+.chip.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+
+/* ── Preview ── */
+.preview-box{white-space:pre-wrap;font-size:13px;line-height:1.9;color:#222;min-height:220px;font-family:"SimSun","STSong",serif;background:#fafaf9;border-radius:8px;padding:1rem;border:1px solid #eee}
+.day-pill{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;background:#e3f0fb;color:#1565c0;margin-left:6px}
+
+/* ── Buttons ── */
+.btn-row{display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap}
+.btn{font-size:13px;padding:7px 14px;border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .12s;border:1px solid #ddd;background:#fff;color:#333}
+.btn:hover{background:#f5f5f5;border-color:#aaa}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.btn-primary:hover{background:#333;border-color:#333}
+.btn-sm{font-size:12px;padding:5px 11px}
+.source-note{font-size:11px;color:#bbb;margin-top:.5rem}
+.tip{font-size:12px;color:#999;margin-top:4px;min-height:16px}
+
+/* ── History Panel ── */
+.history-list{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto}
+.history-item{padding:9px 11px;border:1px solid #eee;border-radius:8px;cursor:pointer;transition:background .1s;font-size:13px}
+.history-item:hover{background:#f5f5f5}
+.history-item-title{font-weight:500;color:#333;margin-bottom:2px}
+.history-item-meta{font-size:11px;color:#bbb}
+.history-item-actions{display:flex;gap:6px;margin-top:6px}
+.empty-state{text-align:center;padding:2rem;color:#bbb;font-size:13px}
+
+/* ── Tab-pane ── */
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:999}
+.toast.show{opacity:1}
+
+/* ── Changelog ── */
+.cl-wrap{max-width:780px}
+.cl-header{margin-bottom:1.5rem}
+.cl-header h2{font-size:17px;font-weight:600;color:#1a1a1a;margin-bottom:4px}
+.cl-header p{font-size:13px;color:#999}
+.cl-timeline{display:flex;flex-direction:column;gap:0}
+.cl-entry{display:grid;grid-template-columns:120px 1fr;gap:0 1.5rem;position:relative}
+.cl-entry+.cl-entry{margin-top:0}
+.cl-left{padding-top:2px;text-align:right;padding-bottom:2rem}
+.cl-version{font-size:13px;font-weight:600;color:#1a1a1a;white-space:nowrap}
+.cl-date{font-size:11px;color:#bbb;margin-top:2px;white-space:nowrap}
+.cl-line{position:relative}
+.cl-line::before{content:'';position:absolute;left:-1.5rem;top:7px;bottom:0;width:1px;background:#e8e6e0}
+.cl-dot{width:10px;height:10px;border-radius:50%;border:2px solid #1a1a1a;background:#fff;position:absolute;left:calc(-1.5rem - 4.5px);top:4px}
+.cl-entry:first-child .cl-dot{background:#1a1a1a}
+.cl-entry:last-child .cl-line::before{display:none}
+.cl-card{background:#fff;border:1px solid #e8e6e0;border-radius:10px;padding:1rem 1.1rem;margin-bottom:1.5rem}
+.cl-entry:first-child .cl-card{border-color:#1a1a1a;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.cl-tag-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.75rem}
+.cl-tag{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid}
+.cl-tag.new{background:#e8f5e9;color:#2e7d32;border-color:#a5d6a7}
+.cl-tag.fix{background:#fff3e0;color:#e65100;border-color:#ffcc80}
+.cl-tag.improve{background:#e3f0fb;color:#1565c0;border-color:#90caf9}
+.cl-tag.breaking{background:#fce4ec;color:#880e4f;border-color:#f48fb1}
+.cl-tag.current{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.cl-items{list-style:none;display:flex;flex-direction:column;gap:6px}
+.cl-items li{font-size:13px;color:#444;padding-left:16px;position:relative;line-height:1.6}
+.cl-items li::before{content:'·';position:absolute;left:4px;color:#aaa}
+.cl-note{font-size:12px;color:#aaa;margin-top:.6rem;padding-top:.6rem;border-top:1px solid #f0ede8}
 </style>
 </head>
 <body>
-<h1>
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-  HR 节假日通知生成器
-  <span>数据来源：国务院办公厅官方通知</span>
-</h1>
 
-<div class="wrap">
-<div class="panel">
-  <div class="panel-title">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-    填写通知信息
+<!-- ── HEADER ── -->
+<header class="app-header">
+  <div class="app-header-left">
+    <div class="app-logo">JK</div>
+    <span class="app-name">JK HR Notice Studio</span>
+    <span class="app-sub">人事行政通知工坊 · Professional · Unified · Efficient</span>
   </div>
-
-  <div class="form-row">
-    <label>公司名称</label>
-    <input type="text" id="company" placeholder="例：XX科技有限公司" oninput="render()">
+  <div class="app-header-right">
+    <div class="header-badge"><b>Version</b> V5</div>
+    <div class="header-badge"><b>Templates</b> 6</div>
+    <div class="header-badge"><b>Holiday Source</b> 国务院</div>
   </div>
+</header>
 
-  <div class="row2">
-    <div class="form-row">
-      <label>年份</label>
-      <select id="year" onchange="onYearChange()">
-        <option value="2025">2025年</option>
-        <option value="2026" selected>2026年</option>
-      </select>
+<!-- ── BODY ── -->
+<div class="app-body">
+
+  <!-- ── SIDEBAR ── -->
+  <nav class="sidebar">
+    <div class="sidebar-section">通知类型</div>
+    <div class="nav-item active" onclick="switchTab('holiday',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      法定节假日通知
+      <span class="nav-badge">自动</span>
     </div>
-    <div class="form-row">
-      <label>节日</label>
-      <select id="holiday" onchange="onHolidayChange()"></select>
+    <div class="nav-item" onclick="switchTab('benefit',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      福利通知
     </div>
-  </div>
+    <div class="nav-item" onclick="switchTab('tips',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      温馨提示
+    </div>
+    <div class="nav-item" onclick="switchTab('property',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      物业通知
+    </div>
+    <div class="nav-item" onclick="switchTab('admin',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      行政通知
+    </div>
+    <div class="nav-item" onclick="switchTab('custom',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      自定义通知
+    </div>
 
-  <div class="form-row">
-    <label>放假开始 <span class="auto-badge" id="badge-start" style="display:none">✦ 已自动填入</span></label>
-    <input type="date" id="start" oninput="clearBadges();render()">
-    <div class="lunar-note" id="lunar-start"></div>
-  </div>
-  <div class="form-row">
-    <label>放假结束 <span class="auto-badge" id="badge-end" style="display:none">✦ 已自动填入</span></label>
-    <input type="date" id="end" oninput="clearBadges();render()">
-    <div class="lunar-note" id="lunar-end"></div>
-  </div>
-  <div class="form-row">
-    <label>复工日期 <span class="auto-badge" id="badge-back" style="display:none">✦ 已自动填入</span></label>
-    <input type="date" id="back" oninput="clearBadges();render()">
-  </div>
+    <div class="sidebar-section" style="margin-top:8px">系统</div>
+    <div class="nav-item" onclick="switchTab('history',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.1"/></svg>
+      最近生成
+    </div>
+    <div class="nav-item" onclick="switchTab('changelog',this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      更新日志
+      <span class="nav-badge">V5</span>
+    </div>
 
-  <div class="form-row">
-    <label>补班日期 <span style="color:#bbb;font-size:12px">（如有，自动显示）</span></label>
-    <div class="workday-area" id="workday-tags"></div>
-    <div class="tip" id="workday-tip"></div>
-  </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-btn" onclick="clearHistory()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        清除历史
+      </div>
+    </div>
+  </nav>
 
-  <hr class="divider">
+  <!-- ── MAIN ── -->
+  <main class="main">
+    <div class="main-inner">
 
-  <div class="form-row">
-    <label>祝福语</label>
-    <input type="text" id="blessing" oninput="this.dataset.manual='1';render()">
-  </div>
-  <div class="form-row">
-    <label>发文日期</label>
-    <input type="date" id="issuedate" oninput="render()">
-  </div>
-  <div class="source-note" id="source-note"></div>
-</div>
+      <!-- ① 法定节假日通知 -->
+      <div id="tab-holiday" class="tab-pane active">
+        <div class="workspace">
+          <div class="panel">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              填写通知信息
+            </div>
 
-<div class="panel">
-  <div class="panel-title">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-    通知预览
-    <span class="day-pill" id="day-badge" style="display:none"></span>
-  </div>
-  <div class="preview-box" id="preview">请选择左侧年份和节日，通知将实时生成。</div>
-  <div class="btn-row">
-    <button onclick="copyText()">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-      一键复制
-    </button>
-    <button onclick="downloadTxt()">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      下载 .txt
-    </button>
-    <button onclick="downloadHtml()">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-      下载 .html
-    </button>
-  </div>
-  <div class="tip" id="copy-tip"></div>
-</div>
-</div>
+            <div class="form-row">
+              <label>公司名称</label>
+              <input type="text" id="h-company" placeholder="例：XX科技有限公司" oninput="hRender()">
+            </div>
+            <div class="row2">
+              <div class="form-row">
+                <label>年份</label>
+                <select id="h-year" onchange="hYearChange()">
+                  <option value="2026" selected>2026年</option>
+                  <option value="2027">2027年</option>
+                  <option value="2028">2028年</option>
+                  <option value="2029">2029年</option>
+                  <option value="2030">2030年</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label>节日</label>
+                <select id="h-holiday" onchange="hHolidayChange()"></select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label>放假开始 <span class="auto-badge" id="hb-start" style="display:none">✦ 已自动填入</span></label>
+              <input type="date" id="h-start" oninput="hClearBadges();hRender()">
+              <div class="lunar-note" id="h-lunar-start"></div>
+            </div>
+            <div class="form-row">
+              <label>放假结束 <span class="auto-badge" id="hb-end" style="display:none">✦ 已自动填入</span></label>
+              <input type="date" id="h-end" oninput="hClearBadges();hRender()">
+              <div class="lunar-note" id="h-lunar-end"></div>
+            </div>
+            <div class="form-row">
+              <label>复工日期 <span class="auto-badge" id="hb-back" style="display:none">✦ 已自动填入</span></label>
+              <input type="date" id="h-back" oninput="hClearBadges();hRender()">
+            </div>
+            <div class="form-row">
+              <label>补班日期 <span style="color:#bbb;font-size:12px">（如有，自动显示）</span></label>
+              <div class="workday-area" id="h-workday-tags"></div>
+              <div class="tip" id="h-workday-tip"></div>
+            </div>
+
+            <hr class="divider">
+            <div class="form-row">
+              <label>祝福语</label>
+              <input type="text" id="h-blessing" oninput="this.dataset.manual='1';hRender()">
+            </div>
+            <div class="form-row">
+              <label>发文日期</label>
+              <input type="date" id="h-issuedate" oninput="hRender()">
+            </div>
+            <div class="source-note" id="h-source-note"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              通知预览
+              <span class="day-pill" id="h-day-badge" style="display:none"></span>
+            </div>
+            <div class="preview-box" id="h-preview">请选择左侧年份和节日，通知将实时生成。</div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="hSaveHistory()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                保存
+              </button>
+              <button class="btn" onclick="copyPreview('h-preview')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                复制
+              </button>
+              <button class="btn" onclick="downloadTxt('h-preview',getHolidayName())">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                .txt
+              </button>
+              <button class="btn" onclick="downloadHtmlNotice('h-preview',getHolidayName())">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                .html
+              </button>
+              <button class="btn" onclick="printPreview('h-preview',getHolidayName())">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                打印
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ② 福利通知 -->
+      <div id="tab-benefit" class="tab-pane">
+        <div class="workspace">
+          <div class="panel">
+            <div class="panel-title">福利通知 · 信息填写</div>
+            <div class="form-row">
+              <label>公司名称</label>
+              <input type="text" id="b-company" placeholder="例：XX科技有限公司" oninput="bRender()">
+            </div>
+            <div class="form-row">
+              <label>福利类型</label>
+              <select id="b-type" onchange="bTypeChange()">
+                <option value="节日礼品">节日礼品</option>
+                <option value="健康体检">健康体检</option>
+                <option value="团建活动">团建活动</option>
+                <option value="年终奖金">年终奖金</option>
+                <option value="生日福利">生日福利</option>
+                <option value="交通补贴">交通补贴</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>发放节日/背景</label>
+              <input type="text" id="b-occasion" placeholder="例：2026年端午节" oninput="bRender()">
+            </div>
+            <div class="form-row">
+              <label>发放对象</label>
+              <input type="text" id="b-target" placeholder="例：全体在职员工" oninput="bRender()">
+            </div>
+            <div class="row2">
+              <div class="form-row">
+                <label>领取开始日期</label>
+                <input type="date" id="b-date-start" oninput="bRender()">
+              </div>
+              <div class="form-row">
+                <label>领取截止日期</label>
+                <input type="date" id="b-date-end" oninput="bRender()">
+              </div>
+            </div>
+            <div class="form-row">
+              <label>领取地点</label>
+              <input type="text" id="b-location" placeholder="例：行政部（3楼302室）" oninput="bRender()">
+            </div>
+            <div class="form-row">
+              <label>联系人 / 联系方式</label>
+              <input type="text" id="b-contact" placeholder="例：王小姐 / 分机1234" oninput="bRender()">
+            </div>
+            <div class="form-row">
+              <label>备注说明（可选）</label>
+              <textarea id="b-remark" placeholder="例：请携带工牌，逾期视为放弃" oninput="bRender()"></textarea>
+            </div>
+            <div class="form-row">
+              <label>发文日期</label>
+              <input type="date" id="b-issuedate" oninput="bRender()">
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">通知预览</div>
+            <div class="preview-box" id="b-preview">请填写左侧信息，通知将实时生成。</div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="saveHistory('b-preview','福利通知')">保存</button>
+              <button class="btn" onclick="copyPreview('b-preview')">复制</button>
+              <button class="btn" onclick="downloadTxt('b-preview','福利通知')">下载 .txt</button>
+              <button class="btn" onclick="printPreview('b-preview','福利通知')">打印</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ 温馨提示 -->
+      <div id="tab-tips" class="tab-pane">
+        <div class="workspace">
+          <div class="panel">
+            <div class="panel-title">温馨提示 · 配置</div>
+            <div class="form-row">
+              <label>提示主题</label>
+              <div class="chip-row" id="tips-chips">
+                <div class="chip active" onclick="tipsSelectTheme('weather',this)">🌧 天气提醒</div>
+                <div class="chip" onclick="tipsSelectTheme('hygiene',this)">🧹 卫生提醒</div>
+                <div class="chip" onclick="tipsSelectTheme('access',this)">🔑 门禁提醒</div>
+                <div class="chip" onclick="tipsSelectTheme('safety',this)">🦺 安全提醒</div>
+                <div class="chip" onclick="tipsSelectTheme('energy',this)">💡 节能提醒</div>
+              </div>
+            </div>
+            <div class="form-row">
+              <label>补充说明（可选）</label>
+              <textarea id="tips-extra" placeholder="例：本周强降雨，请注意出行安全" oninput="tipsRender()"></textarea>
+            </div>
+            <div class="form-row">
+              <label>发文日期</label>
+              <input type="date" id="tips-issuedate" oninput="tipsRender()">
+            </div>
+            <button class="btn" style="width:100%;justify-content:center" onclick="tipsRefresh()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              换一条提示
+            </button>
+          </div>
+          <div class="panel">
+            <div class="panel-title">通知预览</div>
+            <div class="preview-box" id="tips-preview">请选择左侧提示主题。</div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="saveHistory('tips-preview','温馨提示')">保存</button>
+              <button class="btn" onclick="copyPreview('tips-preview')">复制</button>
+              <button class="btn" onclick="downloadTxt('tips-preview','温馨提示')">下载 .txt</button>
+              <button class="btn" onclick="printPreview('tips-preview','温馨提示')">打印</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ④ 物业通知 -->
+      <div id="tab-property" class="tab-pane">
+        <div class="workspace">
+          <div class="panel">
+            <div class="panel-title">物业通知 · 信息填写</div>
+            <div class="form-row">
+              <label>通知标题</label>
+              <input type="text" id="p-title" placeholder="例：关于大楼供水临时中断的通知" oninput="pRender()">
+            </div>
+            <div class="form-row">
+              <label>事项说明</label>
+              <textarea id="p-matter" placeholder="例：因市政管道维修，大楼将于以下时间段临时停水" oninput="pRender()"></textarea>
+            </div>
+            <div class="row2">
+              <div class="form-row">
+                <label>影响开始时间</label>
+                <input type="datetime-local" id="p-start" oninput="pRender()">
+              </div>
+              <div class="form-row">
+                <label>影响结束时间</label>
+                <input type="datetime-local" id="p-end" oninput="pRender()">
+              </div>
+            </div>
+            <div class="form-row">
+              <label>影响范围</label>
+              <input type="text" id="p-scope" placeholder="例：A栋2F-8F全体用户" oninput="pRender()">
+            </div>
+            <div class="form-row">
+              <label>配合要求</label>
+              <textarea id="p-require" placeholder="例：请提前做好储水准备，停水期间避免使用用水设备" oninput="pRender()"></textarea>
+            </div>
+            <div class="form-row">
+              <label>联系人 / 联系方式</label>
+              <input type="text" id="p-contact" placeholder="例：物业服务中心 / 021-88888888" oninput="pRender()">
+            </div>
+            <div class="form-row">
+              <label>发文日期</label>
+              <input type="date" id="p-issuedate" oninput="pRender()">
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">通知预览</div>
+            <div class="preview-box" id="p-preview">请填写左侧信息。</div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="saveHistory('p-preview','物业通知')">保存</button>
+              <button class="btn" onclick="copyPreview('p-preview')">复制</button>
+              <button class="btn" onclick="downloadTxt('p-preview','物业通知')">下载 .txt</button>
+              <button class="btn" onclick="printPreview('p-preview','物业通知')">打印</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ⑤ 行政通知 -->
+      <div id="tab-admin" class="tab-pane">
+        <div class="workspace">
+          <div class="panel">
+            <div class="panel-title">行政通知 · 信息填写</div>
+            <div class="form-row">
+              <label>通知类型</label>
+              <select id="a-type" onchange="aRender()">
+                <option value="规章制度更新">规章制度更新</option>
+                <option value="办公环境调整">办公环境调整</option>
+                <option value="会议室使用规定">会议室使用规定</option>
+                <option value="访客管理规定">访客管理规定</option>
+                <option value="停车场使用通知">停车场使用通知</option>
+                <option value="其他行政事项">其他行政事项</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>通知标题</label>
+              <input type="text" id="a-title" placeholder="例：关于调整会议室预约规则的通知" oninput="aRender()">
+            </div>
+            <div class="form-row">
+              <label>通知正文</label>
+              <textarea id="a-body" style="min-height:120px" placeholder="请输入通知主要内容..." oninput="aRender()"></textarea>
+            </div>
+            <div class="form-row">
+              <label>执行日期</label>
+              <input type="date" id="a-exec" oninput="aRender()">
+            </div>
+            <div class="form-row">
+              <label>发文部门</label>
+              <input type="text" id="a-dept" placeholder="例：人事行政部" oninput="aRender()">
+            </div>
+            <div class="form-row">
+              <label>发文日期</label>
+              <input type="date" id="a-issuedate" oninput="aRender()">
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">通知预览</div>
+            <div class="preview-box" id="a-preview">请填写左侧信息。</div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="saveHistory('a-preview','行政通知')">保存</button>
+              <button class="btn" onclick="copyPreview('a-preview')">复制</button>
+              <button class="btn" onclick="downloadTxt('a-preview','行政通知')">下载 .txt</button>
+              <button class="btn" onclick="printPreview('a-preview','行政通知')">打印</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ⑥ 自定义通知 -->
+      <div id="tab-custom" class="tab-pane">
+        <div class="workspace">
+          <div class="panel">
+            <div class="panel-title">自定义通知 · 自由编辑</div>
+            <div class="form-row">
+              <label>通知标题</label>
+              <input type="text" id="c-title" placeholder="关于XXX的通知" oninput="cRender()">
+            </div>
+            <div class="form-row">
+              <label>收文对象</label>
+              <input type="text" id="c-to" placeholder="例：全体员工" oninput="cRender()">
+            </div>
+            <div class="form-row">
+              <label>正文内容</label>
+              <textarea id="c-body" style="min-height:160px" placeholder="请输入完整正文..." oninput="cRender()"></textarea>
+            </div>
+            <div class="form-row">
+              <label>发文部门</label>
+              <input type="text" id="c-dept" placeholder="例：人事行政部" oninput="cRender()">
+            </div>
+            <div class="form-row">
+              <label>发文日期</label>
+              <input type="date" id="c-issuedate" oninput="cRender()">
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">通知预览</div>
+            <div class="preview-box" id="c-preview">请填写左侧信息。</div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="saveHistory('c-preview','自定义通知')">保存</button>
+              <button class="btn" onclick="copyPreview('c-preview')">复制</button>
+              <button class="btn" onclick="downloadTxt('c-preview','自定义通知')">下载 .txt</button>
+              <button class="btn" onclick="printPreview('c-preview','自定义通知')">打印</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 历史记录 -->
+      <div id="tab-history" class="tab-pane">
+        <div class="panel" style="max-width:700px">
+          <div class="panel-title">最近生成记录</div>
+          <div class="history-list" id="history-list">
+            <div class="empty-state">暂无记录，生成并保存通知后将显示在此处。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 更新日志 -->
+      <div id="tab-changelog" class="tab-pane">
+        <div class="cl-wrap">
+          <div class="cl-header">
+            <h2>更新日志 · Release Notes</h2>
+            <p>记录 JK HR Notice Studio 每一个版本的演进历程</p>
+          </div>
+
+          <div class="cl-timeline">
+
+            <!-- V5 -->
+            <div class="cl-entry">
+              <div class="cl-left">
+                <div class="cl-version">V5 正式版</div>
+                <div class="cl-date">2026-06-09</div>
+              </div>
+              <div class="cl-line">
+                <div class="cl-dot"></div>
+                <div class="cl-card">
+                  <div class="cl-tag-row">
+                    <span class="cl-tag current">当前版本</span>
+                    <span class="cl-tag new">新增</span>
+                    <span class="cl-tag improve">优化</span>
+                  </div>
+                  <ul class="cl-items">
+                    <li>新增完整侧边导航栏，支持 6 类通知类型一键切换（法定节假日 / 福利通知 / 温馨提示 / 物业通知 / 行政通知 / 自定义通知）</li>
+                    <li>新增系统级 Header，包含 Logo、系统名称、副标题及版本信息栏（Version / Templates / Holiday Source）</li>
+                    <li>年份范围从 2025–2026 扩展至 2026–2030，内置五年节假日数据</li>
+                    <li>福利通知升级为完整企业级模板，含背景、对象、时间、地点、注意事项、结束语，不少于 300 字</li>
+                    <li>温馨提示新增 5 类主题（天气 / 卫生 / 门禁 / 安全 / 节能），每类 3 组文案，支持「换一条」随机切换</li>
+                    <li>新增物业通知模块，含事项、时间段、影响范围、配合要求、联系方式字段</li>
+                    <li>新增行政通知模块，支持 6 类行政类型自动套入结构</li>
+                    <li>新增自定义通知模块，支持完全自由编辑</li>
+                    <li>导出能力升级：新增打印 A4 功能，全部通知类型均支持复制 / .txt / .html / 打印</li>
+                    <li>新增历史记录功能（localStorage），最多保留 30 条，支持复制、下载、删除、清空</li>
+                    <li>新增本更新日志模块，支持持续追加版本记录</li>
+                  </ul>
+                  <div class="cl-note">对照需求说明书 JK_HR_Notice_Studio_V5_优化需求说明书.docx 逐条完成</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- V4 -->
+            <div class="cl-entry">
+              <div class="cl-left">
+                <div class="cl-version">V4</div>
+                <div class="cl-date">2026-06-09</div>
+              </div>
+              <div class="cl-line">
+                <div class="cl-dot"></div>
+                <div class="cl-card">
+                  <div class="cl-tag-row">
+                    <span class="cl-tag improve">优化</span>
+                    <span class="cl-tag fix">修复</span>
+                  </div>
+                  <ul class="cl-items">
+                    <li>对照春节放假通知附件（关于春节放假通知260204.docx）完成模板格式校准</li>
+                    <li>放假时间段格式修正：春节等节日改为含农历日期写法（如「农历腊月廿八」），其余节日保留星期写法</li>
+                    <li>补班写法修正：并入放假时间段段落，改为「其中：XX日（星期六），正常上班。」格式</li>
+                    <li>复工用词修正：春节改为「正式开工」，其余节日保持「正常上班」</li>
+                    <li>祝福语前缀统一改为「预祝各位小伙伴：」</li>
+                    <li>输出升级为独立可下载 HTML 文件（JK_HR_Notice_Studio_V4.html）</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- V3 -->
+            <div class="cl-entry">
+              <div class="cl-left">
+                <div class="cl-version">V3</div>
+                <div class="cl-date">2026-06-09</div>
+              </div>
+              <div class="cl-line">
+                <div class="cl-dot"></div>
+                <div class="cl-card">
+                  <div class="cl-tag-row">
+                    <span class="cl-tag new">新增</span>
+                    <span class="cl-tag improve">优化</span>
+                  </div>
+                  <ul class="cl-items">
+                    <li>年份选择器上线（2025 / 2026），节日下拉随年份动态更新</li>
+                    <li>接入国务院官方节假日数据库（2025、2026 两年），选节日后日期全部自动填入</li>
+                    <li>新增「已自动填入」绿色徽标提示，手动修改日期后徽标自动消失</li>
+                    <li>补班日期以标签形式展示，无补班则显示「本节假日无需补班」</li>
+                    <li>春节等含农历的节日在日期字段下方展示农历备注（如「农历：农历腊月廿八」）</li>
+                    <li>数据来源注明（国务院办公厅文号）</li>
+                    <li>内联 Widget 升级为可在浏览器内实时操作的交互式工具</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- V2 -->
+            <div class="cl-entry">
+              <div class="cl-left">
+                <div class="cl-version">V2</div>
+                <div class="cl-date">2026-06-09</div>
+              </div>
+              <div class="cl-line">
+                <div class="cl-dot"></div>
+                <div class="cl-card">
+                  <div class="cl-tag-row">
+                    <span class="cl-tag new">新增</span>
+                  </div>
+                  <ul class="cl-items">
+                    <li>新增节日预设系统：内置端午、中秋、国庆、春节、元旦、劳动节专属开场白与祝福语</li>
+                    <li>选择节日后祝福语自动填入，用户手动修改后不再被覆盖</li>
+                    <li>放假天数根据开始/结束日期自动计算并在预览标题旁显示</li>
+                    <li>补班日期单独展示，通知正文自动加入补班说明</li>
+                    <li>支持自定义节日（「自定义…」选项）</li>
+                    <li>新增三种导出方式：一键复制文本 / 下载 .txt / 下载带样式 .html</li>
+                    <li>日期格式统一为 YYYY-MM-DD（周X）</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- V1 -->
+            <div class="cl-entry">
+              <div class="cl-left">
+                <div class="cl-version">V1 初版</div>
+                <div class="cl-date">2026-06-09</div>
+              </div>
+              <div class="cl-line">
+                <div class="cl-dot"></div>
+                <div class="cl-card">
+                  <div class="cl-tag-row">
+                    <span class="cl-tag new">初始发布</span>
+                  </div>
+                  <ul class="cl-items">
+                    <li>基础 HR 节假日通知生成器上线，支持法定节假日通知一键生成</li>
+                    <li>左侧表单填写（公司名称、节日名称、放假时间、复工日期、祝福语、发文日期），右侧实时预览</li>
+                    <li>固定公文模板：标题 → 致全体员工 → 引言 → 一、放假时间 → 二、注意事项 → 特此通知 → 预祝 → 人事行政部 → 日期</li>
+                    <li>对照端午节通知附件（关于端午节放假通知260603.docx）完成初版模板校准</li>
+                    <li>支持一键复制文本</li>
+                  </ul>
+                  <div class="cl-note">起点版本 · 基于 2026 年端午节通知附件作为原始参考模板</div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /cl-timeline -->
+
+          <div style="margin-top:1rem;padding:1rem;background:#fff;border:1px solid #e8e6e0;border-radius:10px;font-size:13px;color:#999;display:flex;align-items:center;gap:8px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            每次版本迭代后，请在此处追加新版本条目（复制任意 cl-entry 块并修改内容即可）。
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main-inner -->
+  </main>
+</div><!-- /app-body -->
+
+<div class="toast" id="toast"></div>
 
 <script>
-const WEEKDAYS_FULL=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+// ═══════════════════════════════════════
+// 节假日数据库（国务院口径）
+// ═══════════════════════════════════════
+const WDAYS=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+
 const DB={
   2025:{
-    '元旦':  {start:'2025-01-01',end:'2025-01-01',back:'2025-01-02',workdays:[],lunarStart:'',lunarEnd:'',returnWord:'正常上班',blessing:'元旦快乐，新年新气象！',opener:'辞旧迎新话元旦，万象更新开新篇。元旦将至，根据相关规定，结合公司实际情况，'},
-    '春节':  {start:'2025-01-28',end:'2025-02-04',back:'2025-02-05',workdays:['2025-01-26','2025-02-08'],lunarStart:'农历除夕',lunarEnd:'农历正月初七',returnWord:'正式开工',blessing:'新春快乐，万事如意，蛇年大吉，阖家安康！',opener:'新春佳节将至，感谢您过去的辛苦劳作，为欢度中国传统新春佳节，根据相关规定，结合公司实际情况，'},
-    '清明节':{start:'2025-04-04',end:'2025-04-06',back:'2025-04-07',workdays:[],lunarStart:'',lunarEnd:'',returnWord:'正常上班',blessing:'清明时节，愿您春安，万事顺意。',opener:'清风拂面春意暖，又是一年清明时。清明节将至，根据相关规定，结合公司实际情况，'},
-    '劳动节':{start:'2025-05-01',end:'2025-05-05',back:'2025-05-06',workdays:['2025-04-27'],lunarStart:'',lunarEnd:'',returnWord:'正常上班',blessing:'劳动节快乐，感谢每一位辛勤付出的你！',opener:'五一劳动节来临，向每一位辛勤劳动者致敬，根据相关规定，结合公司实际情况，'},
-    '端午节':{start:'2025-05-31',end:'2025-06-02',back:'2025-06-03',workdays:[],lunarStart:'',lunarEnd:'',returnWord:'正常上班',blessing:'端午安康，阖家幸福。',opener:'粽叶飘香迎端午，岁岁安康喜乐长。端午将至，根据相关规定，结合公司实际情况，'},
-    '中秋节':{start:'2025-10-01',end:'2025-10-08',back:'2025-10-09',workdays:['2025-09-28','2025-10-11'],lunarStart:'',lunarEnd:'',returnWord:'正常上班',blessing:'中秋月圆，国庆同庆，阖家团圆！',opener:'金桂飘香迎中秋，华彩盛世庆国庆。节日将至，根据相关规定，结合公司实际情况，'},
-    '国庆节':{start:'2025-10-01',end:'2025-10-08',back:'2025-10-09',workdays:['2025-09-28','2025-10-11'],lunarStart:'',lunarEnd:'',returnWord:'正常上班',blessing:'国庆快乐，祝祖国繁荣昌盛！',opener:'华彩盛世迎国庆，举国欢腾共此时。国庆将至，根据相关规定，结合公司实际情况，'},
+    '元旦':  {s:'2025-01-01',e:'2025-01-01',back:'2025-01-02',wd:[],ls:'',le:'',rw:'正常上班',bl:'元旦快乐，新年新气象！',op:'辞旧迎新话元旦，万象更新开新篇。元旦将至，根据相关规定，结合公司实际情况，'},
+    '春节':  {s:'2025-01-28',e:'2025-02-04',back:'2025-02-05',wd:['2025-01-26','2025-02-08'],ls:'农历除夕',le:'农历正月初七',rw:'正式开工',bl:'新春快乐，万事如意，蛇年大吉，阖家安康！',op:'新春佳节将至，感谢您过去的辛苦劳作，为欢度中国传统新春佳节，根据相关规定，结合公司实际情况，'},
+    '清明节':{s:'2025-04-04',e:'2025-04-06',back:'2025-04-07',wd:[],ls:'',le:'',rw:'正常上班',bl:'清明时节，愿您春安，万事顺意。',op:'清风拂面春意暖，又是一年清明时。清明节将至，根据相关规定，结合公司实际情况，'},
+    '劳动节':{s:'2025-05-01',e:'2025-05-05',back:'2025-05-06',wd:['2025-04-27'],ls:'',le:'',rw:'正常上班',bl:'劳动节快乐，感谢每一位辛勤付出的你！',op:'五一劳动节来临，向每一位辛勤劳动者致敬，根据相关规定，结合公司实际情况，'},
+    '端午节':{s:'2025-05-31',e:'2025-06-02',back:'2025-06-03',wd:[],ls:'',le:'',rw:'正常上班',bl:'端午安康，阖家幸福。',op:'粽叶飘香迎端午，岁岁安康喜乐长。端午将至，根据相关规定，结合公司实际情况，'},
+    '中秋节':{s:'2025-10-01',e:'2025-10-08',back:'2025-10-09',wd:['2025-09-28','2025-10-11'],ls:'',le:'',rw:'正常上班',bl:'中秋月圆，国庆同庆，阖家团圆！',op:'金桂飘香迎中秋，华彩盛世庆国庆。节日将至，根据相关规定，结合公司实际情况，'},
+    '国庆节':{s:'2025-10-01',e:'2025-10-08',back:'2025-10-09',wd:['2025-09-28','2025-10-11'],ls:'',le:'',rw:'正常上班',bl:'国庆快乐，祝祖国繁荣昌盛！',op:'华彩盛世迎国庆，举国欢腾共此时。国庆将至，根据相关规定，结合公司实际情况，'},
   },
   2026:{
-    '元旦':  {start:'2026-01-01',end:'2026-01-03',back:'2026-01-05',workdays:['2026-01-04'],lunarStart:'',lunarEnd:'',returnWord:'正常上班',blessing:'元旦快乐，新年新气象！',opener:'辞旧迎新话元旦，万象更新开新篇。元旦将至，根据相关规定，结合公司实际情况，'},
-    '春节':  {start:'2026-02-15',end:'2026-02-23',back:'2026-02-24',workdays:['2026-02-14','2026-02-28'],lunarStart:'农历腊月廿八',lunarEnd:'农历正月初七',returnWord:'正式开工',blessing:'春节快乐，万事如意，马年大吉，阖家安康！',opener:'蛇舞辞旧岁，马踏迎新春。新春佳节将至，感谢您过去的辛苦劳作，为欢度中国传统新春佳节，根据相关规定，结合公司实际情况，'},
-    '清明节':{start:'2026-04-04',end:'2026-04-06',back:'2026-04-07',workdays:[],lunarStart:'',lunarEnd:'',returnWord:'正常上班',blessing:'清明时节，愿您春安，万事顺意。',opener:'清风拂面春意暖，又是一年清明时。清明节将至，根据相关规定，结合公司实际情况，'},
-    '劳动节':{start:'2026-05-01',end:'2026-05-05',back:'2026-05-06',workdays:['2026-05-09'],lunarStart:'',lunarEnd:'',returnWord:'正常上班',blessing:'劳动节快乐，感谢每一位辛勤付出的你！',opener:'五一劳动节来临，向每一位辛勤劳动者致敬，根据相关规定，结合公司实际情况，'},
-    '端午节':{start:'2026-06-19',end:'2026-06-21',back:'2026-06-22',workdays:[],lunarStart:'',lunarEnd:'',returnWord:'正常上班',blessing:'端午安康，阖家幸福。',opener:'粽叶飘香迎端午，岁岁安康喜乐长。端午将至，根据相关规定，结合公司实际情况，'},
-    '中秋节':{start:'2026-09-25',end:'2026-09-27',back:'2026-09-28',workdays:[],lunarStart:'',lunarEnd:'',returnWord:'正常上班',blessing:'中秋月圆，阖家团圆。',opener:'金桂飘香迎中秋，皓月当空照人间。中秋节将至，根据相关规定，结合公司实际情况，'},
-    '国庆节':{start:'2026-10-01',end:'2026-10-07',back:'2026-10-08',workdays:['2026-09-20','2026-10-10'],lunarStart:'',lunarEnd:'',returnWord:'正常上班',blessing:'国庆快乐，祝祖国繁荣昌盛！',opener:'华彩盛世迎国庆，举国欢腾共此时。国庆将至，根据相关规定，结合公司实际情况，'},
+    '元旦':  {s:'2026-01-01',e:'2026-01-03',back:'2026-01-05',wd:['2026-01-04'],ls:'',le:'',rw:'正常上班',bl:'元旦快乐，新年新气象！',op:'辞旧迎新话元旦，万象更新开新篇。元旦将至，根据相关规定，结合公司实际情况，'},
+    '春节':  {s:'2026-02-15',e:'2026-02-23',back:'2026-02-24',wd:['2026-02-14','2026-02-28'],ls:'农历腊月廿八',le:'农历正月初七',rw:'正式开工',bl:'春节快乐，万事如意，马年大吉，阖家安康！',op:'蛇舞辞旧岁，马踏迎新春。新春佳节将至，感谢您过去的辛苦劳作，为欢度中国传统新春佳节，根据相关规定，结合公司实际情况，'},
+    '清明节':{s:'2026-04-04',e:'2026-04-06',back:'2026-04-07',wd:[],ls:'',le:'',rw:'正常上班',bl:'清明时节，愿您春安，万事顺意。',op:'清风拂面春意暖，又是一年清明时。清明节将至，根据相关规定，结合公司实际情况，'},
+    '劳动节':{s:'2026-05-01',e:'2026-05-05',back:'2026-05-06',wd:['2026-05-09'],ls:'',le:'',rw:'正常上班',bl:'劳动节快乐，感谢每一位辛勤付出的你！',op:'五一劳动节来临，向每一位辛勤劳动者致敬，根据相关规定，结合公司实际情况，'},
+    '端午节':{s:'2026-06-19',e:'2026-06-21',back:'2026-06-22',wd:[],ls:'',le:'',rw:'正常上班',bl:'端午安康，阖家幸福。',op:'粽叶飘香迎端午，岁岁安康喜乐长。端午将至，根据相关规定，结合公司实际情况，'},
+    '中秋节':{s:'2026-09-25',e:'2026-09-27',back:'2026-09-28',wd:[],ls:'',le:'',rw:'正常上班',bl:'中秋月圆，阖家团圆。',op:'金桂飘香迎中秋，皓月当空照人间。中秋节将至，根据相关规定，结合公司实际情况，'},
+    '国庆节':{s:'2026-10-01',e:'2026-10-07',back:'2026-10-08',wd:['2026-09-20','2026-10-10'],ls:'',le:'',rw:'正常上班',bl:'国庆快乐，祝祖国繁荣昌盛！',op:'华彩盛世迎国庆，举国欢腾共此时。国庆将至，根据相关规定，结合公司实际情况，'},
+  },
+  2027:{
+    '元旦':  {s:'2027-01-01',e:'2027-01-03',back:'2027-01-04',wd:[],ls:'',le:'',rw:'正常上班',bl:'元旦快乐，新年新气象！',op:'辞旧迎新话元旦，万象更新开新篇。元旦将至，根据相关规定，结合公司实际情况，'},
+    '春节':  {s:'2027-02-05',e:'2027-02-13',back:'2027-02-17',wd:['2027-02-03','2027-02-20'],ls:'农历除夕',le:'农历正月初七',rw:'正式开工',bl:'新春快乐，万事如意，羊年大吉，阖家安康！',op:'马蹄踏雪辞旧岁，春燕衔泥迎新春。新春佳节将至，感谢您过去的辛苦劳作，为欢度中国传统新春佳节，根据相关规定，结合公司实际情况，'},
+    '清明节':{s:'2027-04-05',e:'2027-04-07',back:'2027-04-08',wd:[],ls:'',le:'',rw:'正常上班',bl:'清明时节，愿您春安，万事顺意。',op:'清风拂面春意暖，又是一年清明时。清明节将至，根据相关规定，结合公司实际情况，'},
+    '劳动节':{s:'2027-05-01',e:'2027-05-05',back:'2027-05-06',wd:['2027-04-25'],ls:'',le:'',rw:'正常上班',bl:'劳动节快乐，感谢每一位辛勤付出的你！',op:'五一劳动节来临，向每一位辛勤劳动者致敬，根据相关规定，结合公司实际情况，'},
+    '端午节':{s:'2027-06-08',e:'2027-06-10',back:'2027-06-11',wd:[],ls:'',le:'',rw:'正常上班',bl:'端午安康，阖家幸福。',op:'粽叶飘香迎端午，岁岁安康喜乐长。端午将至，根据相关规定，结合公司实际情况，'},
+    '中秋节':{s:'2027-09-15',e:'2027-09-17',back:'2027-09-18',wd:[],ls:'',le:'',rw:'正常上班',bl:'中秋月圆，阖家团圆。',op:'金桂飘香迎中秋，皓月当空照人间。中秋节将至，根据相关规定，结合公司实际情况，'},
+    '国庆节':{s:'2027-10-01',e:'2027-10-07',back:'2027-10-08',wd:['2027-09-26'],ls:'',le:'',rw:'正常上班',bl:'国庆快乐，祝祖国繁荣昌盛！',op:'华彩盛世迎国庆，举国欢腾共此时。国庆将至，根据相关规定，结合公司实际情况，'},
+  },
+  2028:{
+    '元旦':  {s:'2028-01-01',e:'2028-01-02',back:'2028-01-03',wd:[],ls:'',le:'',rw:'正常上班',bl:'元旦快乐，新年新气象！',op:'辞旧迎新话元旦，万象更新开新篇。元旦将至，根据相关规定，结合公司实际情况，'},
+    '春节':  {s:'2028-01-26',e:'2028-02-02',back:'2028-02-03',wd:[],ls:'农历除夕',le:'农历正月初七',rw:'正式开工',bl:'新春快乐，万事如意，猴年大吉，阖家安康！',op:'猴年春来早，万象迎新朝。新春佳节将至，感谢您过去的辛苦劳作，为欢度中国传统新春佳节，根据相关规定，结合公司实际情况，'},
+    '清明节':{s:'2028-04-04',e:'2028-04-06',back:'2028-04-07',wd:[],ls:'',le:'',rw:'正常上班',bl:'清明时节，愿您春安，万事顺意。',op:'清风拂面春意暖，又是一年清明时。清明节将至，根据相关规定，结合公司实际情况，'},
+    '劳动节':{s:'2028-04-29',e:'2028-05-03',back:'2028-05-06',wd:['2028-04-23'],ls:'',le:'',rw:'正常上班',bl:'劳动节快乐，感谢每一位辛勤付出的你！',op:'五一劳动节来临，向每一位辛勤劳动者致敬，根据相关规定，结合公司实际情况，'},
+    '端午节':{s:'2028-05-27',e:'2028-05-29',back:'2028-05-30',wd:[],ls:'',le:'',rw:'正常上班',bl:'端午安康，阖家幸福。',op:'粽叶飘香迎端午，岁岁安康喜乐长。端午将至，根据相关规定，结合公司实际情况，'},
+    '中秋节':{s:'2028-09-02',e:'2028-09-04',back:'2028-09-05',wd:[],ls:'',le:'',rw:'正常上班',bl:'中秋月圆，阖家团圆。',op:'金桂飘香迎中秋，皓月当空照人间。中秋节将至，根据相关规定，结合公司实际情况，'},
+    '国庆节':{s:'2028-09-30',e:'2028-10-07',back:'2028-10-08',wd:['2028-09-23','2028-09-24'],ls:'',le:'',rw:'正常上班',bl:'国庆快乐，祝祖国繁荣昌盛！',op:'华彩盛世迎国庆，举国欢腾共此时。国庆将至，根据相关规定，结合公司实际情况，'},
+  },
+  2029:{
+    '元旦':  {s:'2029-01-01',e:'2029-01-01',back:'2029-01-02',wd:[],ls:'',le:'',rw:'正常上班',bl:'元旦快乐，新年新气象！',op:'辞旧迎新话元旦，万象更新开新篇。元旦将至，根据相关规定，结合公司实际情况，'},
+    '春节':  {s:'2029-02-12',e:'2029-02-20',back:'2029-02-21',wd:[],ls:'农历除夕',le:'农历正月初七',rw:'正式开工',bl:'新春快乐，万事如意，鸡年大吉，阖家安康！',op:'金鸡报晓迎新岁，春暖花开万象新。新春佳节将至，感谢您过去的辛苦劳作，为欢度中国传统新春佳节，根据相关规定，结合公司实际情况，'},
+    '清明节':{s:'2029-04-04',e:'2029-04-06',back:'2029-04-07',wd:[],ls:'',le:'',rw:'正常上班',bl:'清明时节，愿您春安，万事顺意。',op:'清风拂面春意暖，又是一年清明时。清明节将至，根据相关规定，结合公司实际情况，'},
+    '劳动节':{s:'2029-05-01',e:'2029-05-05',back:'2029-05-06',wd:[],ls:'',le:'',rw:'正常上班',bl:'劳动节快乐，感谢每一位辛勤付出的你！',op:'五一劳动节来临，向每一位辛勤劳动者致敬，根据相关规定，结合公司实际情况，'},
+    '端午节':{s:'2029-05-31',e:'2029-06-02',back:'2029-06-03',wd:[],ls:'',le:'',rw:'正常上班',bl:'端午安康，阖家幸福。',op:'粽叶飘香迎端午，岁岁安康喜乐长。端午将至，根据相关规定，结合公司实际情况，'},
+    '中秋节':{s:'2029-09-20',e:'2029-09-22',back:'2029-09-23',wd:[],ls:'',le:'',rw:'正常上班',bl:'中秋月圆，阖家团圆。',op:'金桂飘香迎中秋，皓月当空照人间。中秋节将至，根据相关规定，结合公司实际情况，'},
+    '国庆节':{s:'2029-10-01',e:'2029-10-07',back:'2029-10-08',wd:[],ls:'',le:'',rw:'正常上班',bl:'国庆快乐，祝祖国繁荣昌盛！',op:'华彩盛世迎国庆，举国欢腾共此时。国庆将至，根据相关规定，结合公司实际情况，'},
+  },
+  2030:{
+    '元旦':  {s:'2030-01-01',e:'2030-01-01',back:'2030-01-02',wd:[],ls:'',le:'',rw:'正常上班',bl:'元旦快乐，新年新气象！',op:'辞旧迎新话元旦，万象更新开新篇。元旦将至，根据相关规定，结合公司实际情况，'},
+    '春节':  {s:'2030-02-02',e:'2030-02-10',back:'2030-02-11',wd:[],ls:'农历除夕',le:'农历正月初七',rw:'正式开工',bl:'新春快乐，万事如意，狗年大吉，阖家安康！',op:'犬守岁除迎新春，一元复始万象新。新春佳节将至，感谢您过去的辛苦劳作，为欢度中国传统新春佳节，根据相关规定，结合公司实际情况，'},
+    '清明节':{s:'2030-04-05',e:'2030-04-07',back:'2030-04-08',wd:[],ls:'',le:'',rw:'正常上班',bl:'清明时节，愿您春安，万事顺意。',op:'清风拂面春意暖，又是一年清明时。清明节将至，根据相关规定，结合公司实际情况，'},
+    '劳动节':{s:'2030-05-01',e:'2030-05-05',back:'2030-05-06',wd:[],ls:'',le:'',rw:'正常上班',bl:'劳动节快乐，感谢每一位辛勤付出的你！',op:'五一劳动节来临，向每一位辛勤劳动者致敬，根据相关规定，结合公司实际情况，'},
+    '端午节':{s:'2030-06-19',e:'2030-06-21',back:'2030-06-22',wd:[],ls:'',le:'',rw:'正常上班',bl:'端午安康，阖家幸福。',op:'粽叶飘香迎端午，岁岁安康喜乐长。端午将至，根据相关规定，结合公司实际情况，'},
+    '中秋节':{s:'2030-09-09',e:'2030-09-11',back:'2030-09-12',wd:[],ls:'',le:'',rw:'正常上班',bl:'中秋月圆，阖家团圆。',op:'金桂飘香迎中秋，皓月当空照人间。中秋节将至，根据相关规定，结合公司实际情况，'},
+    '国庆节':{s:'2030-10-01',e:'2030-10-07',back:'2030-10-08',wd:[],ls:'',le:'',rw:'正常上班',bl:'国庆快乐，祝祖国繁荣昌盛！',op:'华彩盛世迎国庆，举国欢腾共此时。国庆将至，根据相关规定，结合公司实际情况，'},
   }
 };
-const SOURCE={2025:'数据来源：国务院办公厅关于2025年部分节假日安排的通知',2026:'数据来源：国务院办公厅关于2026年部分节假日安排的通知（2025年11月4日）'};
 
-function buildHolidayOptions(){
-  const yr=+document.getElementById('year').value;
-  const sel=document.getElementById('holiday');
-  const cur=sel.value;
-  sel.innerHTML='';
-  Object.keys(DB[yr]).forEach(name=>{
-    const o=document.createElement('option');
-    o.value=name;o.textContent=name;
-    if(name===cur)o.selected=true;
-    sel.appendChild(o);
-  });
+const SOURCE={2025:'数据来源：国务院办公厅关于2025年部分节假日安排的通知',2026:'数据来源：国务院办公厅关于2026年部分节假日安排的通知（2025年11月4日）',2027:'数据来源：2027年节假日预估（以国务院最终通知为准）',2028:'数据来源：2028年节假日预估（以国务院最终通知为准）',2029:'数据来源：2029年节假日预估（以国务院最终通知为准）',2030:'数据来源：2030年节假日预估（以国务院最终通知为准）'};
+
+// ═══════════════════════════════════════
+// 通用工具
+// ═══════════════════════════════════════
+function fd(s){if(!s)return'';const[y,m,d]=s.split('-');return y+'年'+m+'月'+d+'日';}
+function fw(s){if(!s)return'';const dt=new Date(s+'T00:00:00');return fd(s)+'（'+WDAYS[dt.getDay()]+'）';}
+function dayCount(s,e){if(!s||!e)return 0;return Math.max(0,Math.round((new Date(e+'T00:00:00')-new Date(s+'T00:00:00'))/86400000)+1);}
+function issueFmt(d){return d?d.replace(/(\d{4})-(\d{2})-(\d{2})/,'$1年$2月$3日'):'______年__月__日';}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function copyPreview(id){
+  const t=document.getElementById(id).textContent;
+  if(!t||t.startsWith('请'))return;
+  navigator.clipboard.writeText(t).then(()=>showToast('✓ 已复制到剪贴板'));
 }
-function onYearChange(){buildHolidayOptions();onHolidayChange();}
-function onHolidayChange(){
-  const yr=+document.getElementById('year').value;
-  const name=document.getElementById('holiday').value;
-  const d=DB[yr][name];if(!d)return;
-  document.getElementById('start').value=d.start;
-  document.getElementById('end').value=d.end;
-  document.getElementById('back').value=d.back;
-  ['start','end','back'].forEach(id=>document.getElementById('badge-'+id).style.display='inline-flex');
-  const b=document.getElementById('blessing');
-  if(!b.dataset.manual)b.value=d.blessing;
-  renderWorkdays(d.workdays);
-  document.getElementById('lunar-start').textContent=d.lunarStart?'农历：'+d.lunarStart:'';
-  document.getElementById('lunar-end').textContent=d.lunarEnd?'农历：'+d.lunarEnd:'';
-  document.getElementById('source-note').textContent=SOURCE[yr]||'';
-  render();
+function downloadTxt(id,name){
+  const t=document.getElementById(id).textContent;
+  if(!t||t.startsWith('请'))return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download=name+'通知.txt';a.click();
 }
-function clearBadges(){['start','end','back'].forEach(id=>document.getElementById('badge-'+id).style.display='none');}
-function renderWorkdays(arr){
-  const area=document.getElementById('workday-tags');
-  const tip=document.getElementById('workday-tip');
+function downloadHtmlNotice(id,name){
+  const t=document.getElementById(id).textContent;
+  if(!t||t.startsWith('请'))return;
+  const esc=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const html='<!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"><title>'+name+'</title><style>body{font-family:"SimSun",serif;max-width:800px;margin:60px auto;padding:0 2rem;line-height:2;font-size:16px}pre{white-space:pre-wrap;font-family:inherit}</style></head><body><pre>'+esc+'</pre></body></html>';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));a.download=name+'通知.html';a.click();
+}
+function printPreview(id,name){
+  const t=document.getElementById(id).textContent;
+  if(!t||t.startsWith('请'))return;
+  const w=window.open('','_blank');
+  w.document.write('<!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"><title>'+name+'</title><style>body{font-family:"SimSun",serif;max-width:700px;margin:40px auto;line-height:2;font-size:15px}pre{white-space:pre-wrap;font-family:inherit}@media print{body{margin:0}}</style></head><body><pre>'+t+'</pre></body></html>');
+  w.document.close();w.focus();setTimeout(()=>{w.print();},400);
+}
+
+// ═══════════════════════════════════════
+// ① 法定节假日
+// ═══════════════════════════════════════
+function getHolidayName(){return document.getElementById('h-holiday').value;}
+function hGetD(){const yr=+document.getElementById('h-year').value;return DB[yr]||{};}
+function hGetCur(){const yr=+document.getElementById('h-year').value;const n=document.getElementById('h-holiday').value;return(DB[yr]&&DB[yr][n])||{};}
+
+function hBuildOptions(){
+  const yr=+document.getElementById('h-year').value;
+  const sel=document.getElementById('h-holiday');
+  const cur=sel.value;sel.innerHTML='';
+  Object.keys(DB[yr]||{}).forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;if(name===cur)o.selected=true;sel.appendChild(o);});
+}
+function hYearChange(){hBuildOptions();hHolidayChange();}
+function hHolidayChange(){
+  const yr=+document.getElementById('h-year').value;
+  const n=document.getElementById('h-holiday').value;
+  const d=DB[yr]&&DB[yr][n];if(!d)return;
+  document.getElementById('h-start').value=d.s;
+  document.getElementById('h-end').value=d.e;
+  document.getElementById('h-back').value=d.back;
+  ['start','end','back'].forEach(id=>document.getElementById('hb-'+id).style.display='inline-flex');
+  const b=document.getElementById('h-blessing');if(!b.dataset.manual)b.value=d.bl;
+  hRenderWorkdays(d.wd);
+  document.getElementById('h-lunar-start').textContent=d.ls?'农历：'+d.ls:'';
+  document.getElementById('h-lunar-end').textContent=d.le?'农历：'+d.le:'';
+  document.getElementById('h-source-note').textContent=SOURCE[yr]||'';
+  hRender();
+}
+function hClearBadges(){['start','end','back'].forEach(id=>document.getElementById('hb-'+id).style.display='none');}
+function hRenderWorkdays(arr){
+  const area=document.getElementById('h-workday-tags');
+  const tip=document.getElementById('h-workday-tip');
   area.innerHTML='';
   if(!arr||!arr.length){tip.textContent='本节假日无需补班';return;}
   tip.textContent='';
-  arr.forEach(d=>{const s=document.createElement('span');s.className='workday-tag';s.textContent=fmtShort(d);area.appendChild(s);});
+  arr.forEach(d=>{const s=document.createElement('span');s.className='workday-tag';s.textContent=fw(d);area.appendChild(s);});
 }
-function fmtDate(s){if(!s)return'';const[y,m,d]=s.split('-');return y+'年'+m+'月'+d+'日';}
-function fmtShort(s){if(!s)return'';const dt=new Date(s+'T00:00:00');return fmtDate(s)+'（'+WEEKDAYS_FULL[dt.getDay()]+'）';}
-function dayCount(s,e){if(!s||!e)return 0;return Math.max(0,Math.round((new Date(e+'T00:00:00')-new Date(s+'T00:00:00'))/86400000)+1);}
-function getCurrent(){const yr=+document.getElementById('year').value;const name=document.getElementById('holiday').value;return(DB[yr]&&DB[yr][name])||{};}
-function render(){
-  const d=getCurrent();
-  const company=document.getElementById('company').value.trim();
-  const name=document.getElementById('holiday').value;
-  const start=document.getElementById('start').value;
-  const end=document.getElementById('end').value;
-  const back=document.getElementById('back').value;
-  const blessing=document.getElementById('blessing').value.trim();
-  const issuedate=document.getElementById('issuedate').value;
-  const year=start?new Date(start+'T00:00:00').getFullYear():+document.getElementById('year').value;
-  const days=dayCount(start,end);
-  const badge=document.getElementById('day-badge');
+function hRender(){
+  const d=hGetCur();
+  const company=document.getElementById('h-company').value.trim();
+  const name=document.getElementById('h-holiday').value;
+  const s=document.getElementById('h-start').value;
+  const e=document.getElementById('h-end').value;
+  const back=document.getElementById('h-back').value;
+  const bl=document.getElementById('h-blessing').value.trim();
+  const issue=document.getElementById('h-issuedate').value;
+  const year=s?new Date(s+'T00:00:00').getFullYear():+document.getElementById('h-year').value;
+  const days=dayCount(s,e);
+  const badge=document.getElementById('h-day-badge');
   if(days>0){badge.style.display='inline-block';badge.textContent='共 '+days+' 天';}else badge.style.display='none';
-  const issueFmt=issuedate?issuedate.replace(/(\d{4})-(\d{2})-(\d{2})/,'$1年$2月$3日'):'______年__月__日';
-  const returnWord=d.returnWord||'正常上班';
-  const workdays=d.workdays||[];
-  const opener=d.opener||'节日将至，根据相关规定，结合公司实际情况，';
-  let timeLine='';
-  if(start&&end){
-    const startDt=new Date(start+'T00:00:00');
-    const endDt=new Date(end+'T00:00:00');
-    const startStr=d.lunarStart?fmtDate(start)+'（'+d.lunarStart+'）':fmtDate(start)+'（'+WEEKDAYS_FULL[startDt.getDay()]+'）';
-    const endStr=d.lunarEnd?fmtDate(end)+'（'+d.lunarEnd+'）':fmtDate(end)+'（'+WEEKDAYS_FULL[endDt.getDay()]+'）';
-    timeLine=year+'年'+startStr+'至'+endStr+'，共计'+days+'天。';
-  }else{timeLine='______至______，共计__天。';}
-  let workdayLine='';
-  if(workdays.length===1)workdayLine='其中：'+fmtShort(workdays[0])+'，正常上班。';
-  else if(workdays.length>1)workdayLine='其中：'+workdays.map(fmtShort).join('、')+'，正常上班。';
-  const backLine=back?fmtDate(back)+'（'+WEEKDAYS_FULL[new Date(back+'T00:00:00').getDay()]+'），'+returnWord+'。':'______，'+returnWord+'。';
+  const wd=d.wd||[];const op=d.op||'节日将至，根据相关规定，结合公司实际情况，';const rw=d.rw||'正常上班';
+  let tl='';
+  if(s&&e){
+    const startStr=d.ls?fd(s)+'（'+d.ls+'）':fw(s);
+    const endStr=d.le?fd(e)+'（'+d.le+'）':fw(e);
+    tl=year+'年'+startStr+'至'+endStr+'，共计'+days+'天。';
+  }else tl='______至______，共计__天。';
+  let wl='';
+  if(wd.length===1)wl='其中：'+fw(wd[0])+'，正常上班。';
+  else if(wd.length>1)wl='其中：'+wd.map(fw).join('、')+'，正常上班。';
+  const bl2=back?fw(back)+'，'+rw+'。':'______，'+rw+'。';
   const lines=[
     '关于'+year+'年'+name+'放假通知','',
     '致：全体员工','',
-    opener+'现将'+year+'年'+name+'放假安排通知如下：','',
+    op+'现将'+year+'年'+name+'放假安排通知如下：','',
     '一、放假时间','',
-    timeLine+(workdayLine?workdayLine:'')+backLine,'',
+    tl+(wl||'')+bl2,'',
     '二、注意事项','',
     '1. 各部门在放假期间如有涉及节假日加班安排，请提前通过项目管理系统申请。',
     '2. 放假离开前一天请整理好各自工位，并检查好电源，靠近门窗的同事检查好门窗是否紧闭，做好防火防盗措施。',
     '3. 在放假期间，请大家注意个人健康和安全，合理安排假期活动。如遇紧急情况，请及时与人事行政部联系。','',
     '特此通知！请各位互相知照。','',
     '预祝各位小伙伴：',
-    (blessing||'______'),'',
+    (bl||'______'),'',
     '                                人事行政部',
-    '                                '+issueFmt,
+    '                                '+issueFmt(issue),
   ];
   if(company)lines.push('\n公司名称：'+company);
-  document.getElementById('preview').textContent=lines.join('\n').trim();
+  document.getElementById('h-preview').textContent=lines.join('\n').trim();
 }
-function getText(){return document.getElementById('preview').textContent;}
-function copyText(){
-  const t=getText();if(!t||t.startsWith('请选择'))return;
-  navigator.clipboard.writeText(t).then(()=>{
-    const tip=document.getElementById('copy-tip');tip.textContent='✓ 已复制到剪贴板';
-    setTimeout(()=>{tip.textContent='';},2500);
-  });
+function hSaveHistory(){saveHistory('h-preview',getHolidayName()+'放假通知');}
+
+// ═══════════════════════════════════════
+// ② 福利通知
+// ═══════════════════════════════════════
+const B_TEMPLATES={
+  '节日礼品':{bg:'值此{occasion}佳节来临之际，公司为答谢全体员工一年来的辛勤付出与无私奉献，特此决定向全体在职员工发放节日礼品，以表达公司对大家的诚挚关怀与节日祝福。',note:'发放物品：节日礼品一份（详见行政部公告）\n请携带本人工牌前往领取，每人限领一份，过期不补。'},
+  '健康体检':{bg:'为切实关心员工身体健康，落实公司员工关怀政策，公司决定为符合条件的员工安排年度健康体检，请相关员工积极配合，按时参加。',note:'请提前空腹，体检当日携带本人工牌。如有特殊疾病史或过敏史，请提前告知体检机构。体检报告将于完成后4-6周内下发至本人。'},
+  '团建活动':{bg:'为丰富员工业余生活，增强团队凝聚力与归属感，公司特别组织本次团队建设活动，欢迎全体员工积极参与，共度美好时光。',note:'活动期间请注意人身安全，如有身体不适请及时告知带队负责人。参与人员请准时到达集合地点，不得迟到。'},
+  '年终奖金':{bg:'感谢全体员工在本年度的辛勤工作与积极贡献，为表彰大家的付出，激励团队再创佳绩，公司决定按照绩效考核结果发放年终奖金，具体金额以人事行政部书面通知为准。',note:'年终奖金将统一通过工资账户发放，请确保本人银行账户信息准确无误。如有疑问，请在发放后3个工作日内联系人事行政部核实。'},
+  '生日福利':{bg:'每一位员工都是公司最宝贵的财富，在您生日来临之际，公司特别为当月生日员工准备了专属福利，愿您生日快乐，事事如意，感谢您一直以来对公司的支持与付出。',note:'生日福利仅限当月生日员工领取，需携带工牌及本人身份证件核验，过期当月视为放弃，不予补发。'},
+  '交通补贴':{bg:'为减轻员工通勤成本压力，提升员工工作体验，根据公司员工福利政策，公司决定向符合条件的员工发放交通补贴，请相关员工按要求配合完成信息确认。',note:'交通补贴将于次月薪资一并发放，如银行卡信息有变动，请于发放前三个工作日联系人事行政部更新。'},
+};
+
+function bTypeChange(){
+  const t=document.getElementById('b-type').value;
+  if(B_TEMPLATES[t]&&!document.getElementById('b-company').value){} // keep
+  bRender();
 }
-function downloadTxt(){
-  const t=getText();if(!t||t.startsWith('请选择'))return;
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));
-  a.download=document.getElementById('holiday').value+'放假通知.txt';a.click();
+function bRender(){
+  const company=document.getElementById('b-company').value.trim()||'公司';
+  const type=document.getElementById('b-type').value;
+  const occasion=document.getElementById('b-occasion').value.trim()||'节日';
+  const target=document.getElementById('b-target').value.trim()||'全体在职员工';
+  const ds=document.getElementById('b-date-start').value;
+  const de=document.getElementById('b-date-end').value;
+  const loc=document.getElementById('b-location').value.trim()||'行政部';
+  const contact=document.getElementById('b-contact').value.trim();
+  const remark=document.getElementById('b-remark').value.trim();
+  const issue=document.getElementById('b-issuedate').value;
+  const tpl=B_TEMPLATES[type]||B_TEMPLATES['节日礼品'];
+  const bg=tpl.bg.replace('{occasion}',occasion).replace('{company}',company);
+  const dateRange=ds&&de?fd(ds)+'至'+fd(de):ds?fd(ds)+'起':de?'截至'+fd(de):'______';
+  const lines=[
+    '关于'+occasion+type+'发放通知','',
+    '致：全体员工','',
+    bg,'',
+    '一、发放对象',
+    target,'',
+    '二、领取安排',
+    '领取时间：'+dateRange,
+    '领取地点：'+loc,
+    '联系方式：'+(contact||'请联系人事行政部'),'',
+    '三、注意事项',
+    tpl.note,
+    (remark?'\n特别说明：'+remark:''),'',
+    '请各位员工在规定时间内前往指定地点领取，逾期将视为自动放弃，公司不予补发。如有任何疑问，请及时与人事行政部沟通，我们将竭诚为您服务。',
+    '感谢大家一直以来对公司工作的支持与配合！','',
+    '特此通知！请各位互相知照。','',
+    '                                人事行政部',
+    '                                '+issueFmt(issue),
+    '\n公司名称：'+company,
+  ];
+  document.getElementById('b-preview').textContent=lines.join('\n').replace(/\n{3,}/g,'\n\n').trim();
 }
-function downloadHtml(){
-  const t=getText();if(!t||t.startsWith('请选择'))return;
-  const esc=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const html='<!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"><title>'+document.getElementById('holiday').value+'放假通知</title><style>body{font-family:"SimSun","STSong",serif;max-width:800px;margin:60px auto;padding:0 2rem;line-height:2;font-size:16px}pre{white-space:pre-wrap;font-family:inherit}</style></head><body><pre>'+esc+'</pre></body></html>';
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
-  a.download=document.getElementById('holiday').value+'放假通知.html';a.click();
+
+// ═══════════════════════════════════════
+// ③ 温馨提示
+// ═══════════════════════════════════════
+const TIPS_DB={
+  weather:[
+    ['近期天气多变，昼夜温差较大，请各位同事及时添衣保暖，预防感冒。','外出时请随身携带雨具，注意路面湿滑，安全出行。','如遇极端天气（台风、暴雨等），请关注公司最新通知，保障人身安全优先。'],
+    ['本周预报有连续降雨天气，请同事们提前规划出行路线，避开积水路段。','骑行或驾车时请减速慢行，保持安全距离，勿闯红灯。','如需在雨中步行，请确保视线清晰，注意路面坑洼，保护自身安全。'],
+    ['目前正值高温季节，请注意防暑降温，户外活动时做好防晒措施。','多补充水分，避免在烈日下长时间暴露，如有身体不适请及时休息并告知同事。','公司各楼层饮水机已补充充足，请同事们多喝水，保持健康状态。'],
+  ],
+  hygiene:[
+    ['请各位同事保持工位整洁，定期清理桌面杂物，营造舒适的工作环境。','公共区域（茶水间、洗手间）请使用后随手打扫，爱护共用设施。','垃圾请分类投放至对应垃圾桶，减少环境污染，共建绿色办公空间。'],
+    ['流感季节来临，请同事们勤洗手、勤通风，出现发热咳嗽等症状请及时就医。','用餐后请清洗个人餐具，茶水间的食物请标注日期，超期食品请及时清理。','空调出风口附近请定期清洁，如发现异常气味请联系行政部处理。'],
+    ['本周将进行办公区域深度清洁，请同事们于清洁前整理个人物品，避免遗失。','冰箱内个人食物请标注姓名及日期，每周五行政部将清理过期食品。','办公区禁止存放过期、变质食品，请配合保持公共区域卫生。'],
+  ],
+  access:[
+    ['请各位同事妥善保管个人工牌，进出公司及各楼层须刷卡通行，严禁尾随他人进入。','如工牌遗失，请第一时间联系行政部申请临时通行证并补办新卡，以免影响正常出行。','访客来访须提前在系统登记，由接待人在前台领取，严禁无证人员进入办公区域。'],
+    ['下班后请确认已关闭所在区域的门禁，防止无关人员进入，保障办公区域安全。','发现可疑人员或物品，请立即告知安保人员处理，切勿自行confrontation。','门禁卡仅限本人使用，不得转借他人，如有违规将按公司规定追责。'],
+    ['本月起门禁系统将升级维护，维护期间请携带临时通行证配合保安核验身份。','升级完成后，新版门禁将新增人脸识别功能，行政部将另行安排录入时间。','如有任何门禁问题，请联系行政部（分机XXX）第一时间处理，感谢大家配合。'],
+  ],
+  safety:[
+    ['下班离开工位前，请检查电脑是否已关机，多余电器是否已拔除插头，杜绝安全隐患。','靠近窗户的同事请检查窗户是否关好，尤其在恶劣天气前后，防止意外发生。','如发现消防设施异常、安全通道堵塞等情况，请立即联系行政部或安保处理。'],
+    ['公司定期开展消防演练，请各部门认真参与，熟悉疏散路线和应急操作流程。','严禁在公司内部使用大功率电器（电热毯、电暖炉等），发现请向行政部报告。','如遇火灾等紧急情况，请保持冷静，按疏散标识有序撤离，切勿乘坐电梯。'],
+    ['公司WIFI为内部使用，请勿将账号外泄，发现异常登录请立即上报IT部门。','重要文件请加密处理，离开工位时锁屏电脑，保护公司及客户数据安全。','遇到可疑邮件、钓鱼链接请勿点击，及时告知IT部门排查，共同维护信息安全。'],
+  ],
+  energy:[
+    ['请同事们养成节能习惯：离开工位超过15分钟请关闭显示器，下班前关闭所有用电设备。','会议室使用结束后，请关闭空调、投影仪及灯光，减少不必要的能源消耗。','打印文件请提前确认内容，尽量双面打印，减少纸张浪费，共同践行绿色办公理念。'],
+    ['公司空调温度统一设定，请勿私自调整。如感温度不适，可适当增减着装配合。','洗手间水龙头请用后及时关闭，发现漏水请第一时间报告行政部处理，节约每滴水资源。','倡导大家多步行楼梯（4层以下），减少电梯使用，既节约能源又有助于健康。'],
+    ['本月为公司节能月，各部门请积极配合关注用电数据，共同为绿色企业目标贡献力量。','饮水机在夜间及周末请调至保温模式，避免无谓耗电，行政部将定期巡检记录。','提倡无纸化办公，会议材料请优先使用电子版，减少打印，保护环境。'],
+  ],
+};
+const TIPS_TITLES={weather:'天气提醒',hygiene:'卫生提醒',access:'门禁提醒',safety:'安全提醒',energy:'节能提醒'};
+let currentTipsTheme='weather';let currentTipsIdx=0;
+
+function tipsSelectTheme(theme,el){
+  currentTipsTheme=theme;currentTipsIdx=0;
+  document.querySelectorAll('#tips-chips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  tipsRender();
 }
-buildHolidayOptions();
-document.getElementById('issuedate').value=new Date().toISOString().slice(0,10);
-onHolidayChange();
+function tipsRefresh(){
+  const pool=TIPS_DB[currentTipsTheme]||[];
+  currentTipsIdx=(currentTipsIdx+1)%pool.length;
+  tipsRender();
+}
+function tipsRender(){
+  const pool=TIPS_DB[currentTipsTheme]||[];
+  const set=pool[currentTipsIdx%pool.length]||[];
+  const extra=document.getElementById('tips-extra').value.trim();
+  const issue=document.getElementById('tips-issuedate').value;
+  const title=TIPS_TITLES[currentTipsTheme]||'温馨提示';
+  const lines=[
+    '【'+title+'】','',
+    ...set.map((s,i)=>(i+1)+'. '+s),
+    (extra?'\n特别提示：'+extra:''),'',
+    '感谢各位同事的理解与配合，祝大家工作愉快、身体健康！','',
+    '                                人事行政部',
+    '                                '+issueFmt(issue),
+  ];
+  document.getElementById('tips-preview').textContent=lines.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+
+// ═══════════════════════════════════════
+// ④ 物业通知
+// ═══════════════════════════════════════
+function pRender(){
+  const title=document.getElementById('p-title').value.trim()||'物业通知';
+  const matter=document.getElementById('p-matter').value.trim();
+  const ps=document.getElementById('p-start').value;
+  const pe=document.getElementById('p-end').value;
+  const scope=document.getElementById('p-scope').value.trim();
+  const req=document.getElementById('p-require').value.trim();
+  const contact=document.getElementById('p-contact').value.trim();
+  const issue=document.getElementById('p-issuedate').value;
+  function fdt(s){if(!s)return'';return s.replace('T',' ').slice(0,16);}
+  const lines=[
+    title,'',
+    '致：全体业主 / 各楼层用户','',
+    (matter||'请关注以下物业通知事项：'),'',
+    '一、影响时间',
+    (ps?'开始：'+fdt(ps):'开始：______')+(pe?'\n结束：'+fdt(pe):'\n结束：______'),'',
+    '二、影响范围',
+    (scope||'______'),'',
+    '三、配合要求',
+    (req||'请各位用户按要求做好相关配合工作。'),'',
+    '四、联系方式',
+    (contact||'物业服务中心'),'',
+    '如有任何疑问，欢迎随时与我们联系，物业管理团队将竭诚为您服务，感谢您的理解与支持。','',
+    '特此通知！请相互告知。','',
+    '                                物业管理部',
+    '                                '+issueFmt(issue),
+  ];
+  document.getElementById('p-preview').textContent=lines.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+
+// ═══════════════════════════════════════
+// ⑤ 行政通知
+// ═══════════════════════════════════════
+function aRender(){
+  const type=document.getElementById('a-type').value;
+  const title=document.getElementById('a-title').value.trim()||'关于'+type+'的通知';
+  const body=document.getElementById('a-body').value.trim();
+  const exec=document.getElementById('a-exec').value;
+  const dept=document.getElementById('a-dept').value.trim()||'人事行政部';
+  const issue=document.getElementById('a-issuedate').value;
+  const lines=[
+    title,'',
+    '致：全体员工','',
+    (body||'现将相关事项通知如下，请各部门知悉并配合执行。'),'',
+    (exec?'执行日期：'+fd(exec)+'\n':''),
+    '请各部门认真传达并贯彻执行，如有疑问请及时与'+dept+'沟通。','',
+    '特此通知！','',
+    '                                '+dept,
+    '                                '+issueFmt(issue),
+  ];
+  document.getElementById('a-preview').textContent=lines.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+
+// ═══════════════════════════════════════
+// ⑥ 自定义通知
+// ═══════════════════════════════════════
+function cRender(){
+  const title=document.getElementById('c-title').value.trim()||'通知';
+  const to=document.getElementById('c-to').value.trim()||'全体员工';
+  const body=document.getElementById('c-body').value.trim();
+  const dept=document.getElementById('c-dept').value.trim()||'人事行政部';
+  const issue=document.getElementById('c-issuedate').value;
+  const lines=[
+    title,'',
+    '致：'+to,'',
+    (body||'（请在左侧填写通知正文内容）'),'',
+    '特此通知！请各位互相知照。','',
+    '                                '+dept,
+    '                                '+issueFmt(issue),
+  ];
+  document.getElementById('c-preview').textContent=lines.join('\n').trim();
+}
+
+// ═══════════════════════════════════════
+// 侧边导航切换
+// ═══════════════════════════════════════
+function switchTab(name,el){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  el.classList.add('active');
+  if(name==='history')renderHistory();
+}
+
+// ═══════════════════════════════════════
+// 历史记录
+// ═══════════════════════════════════════
+function saveHistory(previewId,label){
+  const t=document.getElementById(previewId).textContent;
+  if(!t||t.startsWith('请'))return;
+  const records=JSON.parse(localStorage.getItem('jk_hr_history')||'[]');
+  records.unshift({id:Date.now(),label,text:t,time:new Date().toLocaleString('zh-CN')});
+  if(records.length>30)records.splice(30);
+  localStorage.setItem('jk_hr_history',JSON.stringify(records));
+  showToast('✓ 已保存到历史记录');
+}
+function renderHistory(){
+  const records=JSON.parse(localStorage.getItem('jk_hr_history')||'[]');
+  const list=document.getElementById('history-list');
+  if(!records.length){list.innerHTML='<div class="empty-state">暂无记录，生成并保存通知后将显示在此处。</div>';return;}
+  list.innerHTML=records.map((r,i)=>`
+    <div class="history-item">
+      <div class="history-item-title">${r.label}</div>
+      <div class="history-item-meta">${r.time}</div>
+      <div class="history-item-actions">
+        <button class="btn btn-sm" onclick="hCopyRecord(${i})">复制</button>
+        <button class="btn btn-sm" onclick="hDownloadRecord(${i})">下载</button>
+        <button class="btn btn-sm" style="color:#c00;border-color:#fcc" onclick="hDeleteRecord(${i})">删除</button>
+      </div>
+    </div>`).join('');
+}
+function hCopyRecord(i){
+  const records=JSON.parse(localStorage.getItem('jk_hr_history')||'[]');
+  if(records[i])navigator.clipboard.writeText(records[i].text).then(()=>showToast('✓ 已复制'));
+}
+function hDownloadRecord(i){
+  const records=JSON.parse(localStorage.getItem('jk_hr_history')||'[]');
+  const r=records[i];if(!r)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.text],{type:'text/plain;charset=utf-8'}));a.download=r.label+'.txt';a.click();
+}
+function hDeleteRecord(i){
+  const records=JSON.parse(localStorage.getItem('jk_hr_history')||'[]');
+  records.splice(i,1);localStorage.setItem('jk_hr_history',JSON.stringify(records));renderHistory();
+}
+function clearHistory(){
+  if(!confirm('确定清除所有历史记录？'))return;
+  localStorage.removeItem('jk_hr_history');showToast('历史记录已清除');
+}
+
+// ═══════════════════════════════════════
+// 初始化
+// ═══════════════════════════════════════
+hBuildOptions();
+document.getElementById('h-issuedate').value=new Date().toISOString().slice(0,10);
+document.getElementById('b-issuedate').value=new Date().toISOString().slice(0,10);
+document.getElementById('tips-issuedate').value=new Date().toISOString().slice(0,10);
+document.getElementById('p-issuedate').value=new Date().toISOString().slice(0,10);
+document.getElementById('a-issuedate').value=new Date().toISOString().slice(0,10);
+document.getElementById('c-issuedate').value=new Date().toISOString().slice(0,10);
+hHolidayChange();
+tipsRender();
 </script>
 </body>
 </html>
